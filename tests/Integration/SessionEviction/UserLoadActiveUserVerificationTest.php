@@ -33,11 +33,11 @@ final class UserLoadActiveUserVerificationTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function loadActiveUserDoesNotVerifyAnythingWhenNoUserIsLoggedIn(): void
+    public function loadActiveUserDoesNotTriggerTheFacadeWhenNoUserIsLoggedIn(): void
     {
         $sessionEvictionFacadeSpy = $this->createMock(SessionEvictionFacadeInterface::class);
         $sessionEvictionFacadeSpy->expects($this->never())
-            ->method('verifyLoggedInUser');
+            ->method($this->anything());
 
         $sut = $this->getSut(
             sessionEvictionFacade: $sessionEvictionFacadeSpy
@@ -47,58 +47,63 @@ final class UserLoadActiveUserVerificationTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('sessionVerificationResultDataProvider')]
-    public function loadActiveUserVerifiesTheLoggedInUser(
-        bool $sessionVerificationResult,
-        bool $expectedLoadActiveUserResult
+    #[DataProvider('loggedInUserDataProvider')]
+    public function loadActiveUserRejectsAndLogsOutTheUserToBeEvicted(
+        string $sessionUserIdKey,
+        bool $forceAdmin
     ): void {
         $userId = $this->getUserIdByUserName(userName: self::EXISTING_USER_NAME);
-        Registry::getSession()->setVariable('usr', $userId);
+        Registry::getSession()->setVariable($sessionUserIdKey, $userId);
 
         $sessionEvictionFacadeSpy = $this->createMock(SessionEvictionFacadeInterface::class);
-        $sessionEvictionFacadeSpy->expects($this->once())
-            ->method('verifyLoggedInUser')
+        $sessionEvictionFacadeSpy->method('shouldUserBeEvicted')
             ->with($this->callback(fn(User $user): bool => $user->getId() === $userId))
-            ->willReturn($sessionVerificationResult);
+            ->willReturn(true);
+        $sessionEvictionFacadeSpy->expects($this->never())
+            ->method('bindLoginTokenIfMissing');
 
         $sut = $this->getSut(
             sessionEvictionFacade: $sessionEvictionFacadeSpy
         );
 
-        $this->assertSame($expectedLoadActiveUserResult, $sut->loadActiveUser());
+        $this->assertFalse($sut->loadActiveUser($forceAdmin));
+        $this->assertNull(Registry::getSession()->getVariable($sessionUserIdKey));
     }
 
     #[Test]
-    #[DataProvider('sessionVerificationResultDataProvider')]
-    public function loadActiveUserWithForceAdminVerifiesTheLoggedInAdmin(
-        bool $sessionVerificationResult,
-        bool $expectedLoadActiveUserResult
+    #[DataProvider('loggedInUserDataProvider')]
+    public function loadActiveUserKeepsTheUserNotToBeEvictedAndBindsMissingLoginToken(
+        string $sessionUserIdKey,
+        bool $forceAdmin
     ): void {
         $userId = $this->getUserIdByUserName(userName: self::EXISTING_USER_NAME);
-        Registry::getSession()->setVariable('auth', $userId);
+        Registry::getSession()->setVariable($sessionUserIdKey, $userId);
 
         $sessionEvictionFacadeSpy = $this->createMock(SessionEvictionFacadeInterface::class);
-        $sessionEvictionFacadeSpy->expects($this->once())
-            ->method('verifyLoggedInUser')
+        $sessionEvictionFacadeSpy->method('shouldUserBeEvicted')
             ->with($this->callback(fn(User $user): bool => $user->getId() === $userId))
-            ->willReturn($sessionVerificationResult);
+            ->willReturn(false);
+        $sessionEvictionFacadeSpy->expects($this->once())
+            ->method('bindLoginTokenIfMissing')
+            ->with($this->callback(fn(User $user): bool => $user->getId() === $userId));
 
         $sut = $this->getSut(
             sessionEvictionFacade: $sessionEvictionFacadeSpy
         );
 
-        $this->assertSame($expectedLoadActiveUserResult, $sut->loadActiveUser(true));
+        $this->assertTrue($sut->loadActiveUser($forceAdmin));
+        $this->assertSame($userId, Registry::getSession()->getVariable($sessionUserIdKey));
     }
 
-    public static function sessionVerificationResultDataProvider(): Generator
+    public static function loggedInUserDataProvider(): Generator
     {
-        yield 'verified session' => [
-            'sessionVerificationResult' => true,
-            'expectedLoadActiveUserResult' => true,
+        yield 'storefront user' => [
+            'sessionUserIdKey' => 'usr',
+            'forceAdmin' => false,
         ];
-        yield 'unverified session' => [
-            'sessionVerificationResult' => false,
-            'expectedLoadActiveUserResult' => false,
+        yield 'admin user' => [
+            'sessionUserIdKey' => 'auth',
+            'forceAdmin' => true,
         ];
     }
 

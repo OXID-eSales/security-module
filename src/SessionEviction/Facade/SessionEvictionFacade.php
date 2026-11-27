@@ -21,20 +21,15 @@ class SessionEvictionFacade implements SessionEvictionFacadeInterface
     ) {
     }
 
-    public function verifyLoggedInUser(User $user): bool
+    public function shouldUserBeEvicted(User $user): bool
     {
-        if (!$this->settings->isEnabled()) {
-            return true;
-        }
-
-        if ($this->loginTokenRepository->hasLoginToken()) {
-            return true;
-        }
-
-        return true;
     }
 
-    public function markLoggedInUserAsVerified(User $user): void
+    public function bindLoginTokenIfMissing(User $user): void
+    {
+    }
+
+    public function replaceLoginToken(User $user): void
     {
     }
 }

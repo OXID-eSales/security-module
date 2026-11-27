@@ -11,7 +11,9 @@ use OxidEsales\Eshop\Application\Model\User;
 
 interface SessionEvictionFacadeInterface
 {
-    public function verifyLoggedInUser(User $user): bool;
+    public function shouldUserBeEvicted(User $user): bool;
 
-    public function markLoggedInUserAsVerified(User $user): void;
+    public function bindLoginTokenIfMissing(User $user): void;
+
+    public function replaceLoginToken(User $user): void;
 }

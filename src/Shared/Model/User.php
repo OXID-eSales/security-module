@@ -58,7 +58,13 @@ class User extends User_parent
         }
 
         $sessionEvictionFacade = $this->getService(SessionEvictionFacadeInterface::class);
+        if ($sessionEvictionFacade->shouldUserBeEvicted($this)) {
+            $this->logout();
+            return false;
+        }
 
-        return $sessionEvictionFacade->verifyLoggedInUser($this);
+        $sessionEvictionFacade->bindLoginTokenIfMissing($this);
+
+        return true;
     }
 }
