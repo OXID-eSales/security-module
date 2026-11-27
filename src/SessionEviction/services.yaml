@@ -5,6 +5,10 @@ services:
     bind:
       OxidEsales\Eshop\Core\Session: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getSession()'
 
+  OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface:
+    class: OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacade
+    public: true
+
   OxidEsales\SecurityModule\SessionEviction\Service\ModuleSettingsServiceInterface:
     class: OxidEsales\SecurityModule\SessionEviction\Service\ModuleSettingsService
     public: true
