@@ -53,6 +53,20 @@ final class LoginTokenRepositoryTest extends IntegrationTestCase
         $this->assertFalse($sut->hasLoginToken());
     }
 
+    #[Test]
+    public function bindLoginTokenSetsALoginToken(): void
+    {
+        $user = $this->getUserByUserName(userName: self::EXISTING_USER_NAME);
+
+        $sut = $this->getSut();
+
+        $this->assertFalse($sut->hasLoginToken());
+
+        $sut->bindLoginToken($user);
+
+        $this->assertTrue($sut->hasLoginToken());
+    }
+
     private function getSut(): LoginTokenRepositoryInterface
     {
         return new LoginTokenRepository(

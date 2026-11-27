@@ -28,5 +28,6 @@ class LoginTokenRepository implements LoginTokenRepositoryInterface
 
     public function bindLoginToken(User $user): void
     {
+        $user->setSessionLoginToken();
     }
 }
