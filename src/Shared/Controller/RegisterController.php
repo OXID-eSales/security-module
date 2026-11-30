@@ -9,7 +9,8 @@ declare(strict_types=1);
 
 namespace OxidEsales\SecurityModule\Shared\Controller;
 
-use OxidEsales\SecurityModule\SessionEviction\Service\SessionEvictionServiceInterface;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
+use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 
 /**
  * @mixin \OxidEsales\Eshop\Application\Controller\RegisterController
@@ -21,12 +22,24 @@ class RegisterController extends RegisterController_parent
 
     public function confirmRegistration()
     {
+        $userId = $this->getUserIdByUpdateId();
         $result = parent::confirmRegistration();
 
-        if ($result === self::CONFIRM_SUCCESS_ACTION) {
-            $this->getService(SessionEvictionServiceInterface::class)->bindLoginTokenToSessionUser();
+        if ($userId !== null && $result === self::CONFIRM_SUCCESS_ACTION) {
+            $confirmedUser = $this->getService(UserModelFactoryInterface::class)->create();
+            $confirmedUser->load($userId);
+            $this->getService(SessionEvictionFacadeInterface::class)->replaceLoginToken($confirmedUser);
         }
 
         return $result;
+    }
+
+    private function getUserIdByUpdateId(): ?string
+    {
+        $user = $this->getService(UserModelFactoryInterface::class)->create();
+
+        $user->loadUserByUpdateId((string) $this->getUpdateId());
+
+        return $user->isLoaded() ? (string) $user->getId() : null;
     }
 }
