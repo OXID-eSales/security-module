@@ -23,6 +23,27 @@ class SessionEvictionFacade implements SessionEvictionFacadeInterface
 
     public function shouldUserBeEvicted(User $user): bool
     {
+        if (!$this->settings->isEnabled()) {
+            return false;
+        }
+
+        // Core already compared an existing login token with the password hash and logged out on mismatch
+        if ($this->loginTokenRepository->hasLoginToken()) {
+            return false;
+        }
+
+        if ($this->settings->isStrict()) {
+            // A remember-me cookie is already verified against the current password hash by core
+            if ($user->isLoadedFromCookie()) {
+                return false;
+            }
+
+            // A session without a login token cannot be verified against the current password
+            return true;
+        }
+
+        // Non-strict mode keeps the session without a login token
+        return false;
     }
 
     public function bindLoginTokenIfMissing(User $user): void

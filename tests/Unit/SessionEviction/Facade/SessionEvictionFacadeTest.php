@@ -9,9 +9,127 @@ declare(strict_types=1);
 
 namespace OxidEsales\SecurityModule\Tests\Unit\SessionEviction\Facade;
 
+use OxidEsales\Eshop\Application\Model\User;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacade;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
+use OxidEsales\SecurityModule\SessionEviction\Infrastructure\Repository\LoginTokenRepositoryInterface;
+use OxidEsales\SecurityModule\SessionEviction\Service\ModuleSettingsServiceInterface;
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SessionEvictionFacadeTest extends TestCase
 {
-    // TODO: cover shouldUserBeEvicted(), bindLoginTokenIfMissing() and replaceLoginToken()
+    #[Test]
+    #[DataProvider('strictModeCasesDataProvider')]
+    public function shouldUserBeEvictedIsFalseWhenTheFeatureIsDisabled(
+        bool $isStrict
+    ): void {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => false,
+            'isStrict' => $isStrict
+        ]);
+
+        $sut = $this->getSut(
+            settings: $settingsStub
+        );
+
+        $userStub = $this->createStub(User::class);
+        $this->assertFalse($sut->shouldUserBeEvicted($userStub));
+    }
+
+    #[Test]
+    #[DataProvider('strictModeCasesDataProvider')]
+    public function shouldUserBeEvictedIsFalseWhenLoginTokenExists(
+        bool $isStrict
+    ): void {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => true,
+            'isStrict' => $isStrict
+        ]);
+
+        $loginTokenRepositoryStub = $this->createConfiguredStub(LoginTokenRepositoryInterface::class, [
+            'hasLoginToken' => true
+        ]);
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            loginTokenRepository: $loginTokenRepositoryStub
+        );
+
+        $userStub = $this->createStub(User::class);
+        $this->assertFalse($sut->shouldUserBeEvicted($userStub));
+    }
+
+    #[Test]
+    #[DataProvider('noLoginTokenEvictionCasesDataProvider')]
+    public function shouldUserBeEvictedForUserWithoutLoginToken(
+        bool $isStrict,
+        bool $isLoadedFromCookie,
+        bool $expectedResult
+    ): void {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => true,
+            'isStrict' => $isStrict
+        ]);
+
+        $loginTokenRepositoryStub = $this->createConfiguredStub(LoginTokenRepositoryInterface::class, [
+            'hasLoginToken' => false
+        ]);
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            loginTokenRepository: $loginTokenRepositoryStub
+        );
+
+        $userStub = $this->createConfiguredStub(User::class, [
+            'isLoadedFromCookie' => $isLoadedFromCookie
+        ]);
+        $this->assertSame($expectedResult, $sut->shouldUserBeEvicted($userStub));
+    }
+
+    public static function noLoginTokenEvictionCasesDataProvider(): Generator
+    {
+        yield 'strict mode, normal login evicts' => [
+            'isStrict' => true,
+            'isLoadedFromCookie' => false,
+            'expectedResult' => true,
+        ];
+        yield 'strict mode, remember-me login keeps' => [
+            'isStrict' => true,
+            'isLoadedFromCookie' => true,
+            'expectedResult' => false,
+        ];
+        yield 'non-strict mode, normal login keeps' => [
+            'isStrict' => false,
+            'isLoadedFromCookie' => false,
+            'expectedResult' => false,
+        ];
+        yield 'non-strict mode, remember-me login keeps' => [
+            'isStrict' => false,
+            'isLoadedFromCookie' => true,
+            'expectedResult' => false,
+        ];
+    }
+
+    public static function strictModeCasesDataProvider(): Generator
+    {
+        yield 'strict mode' => [
+            'isStrict' => true,
+        ];
+        yield 'non-strict mode' => [
+            'isStrict' => false,
+        ];
+    }
+
+    private function getSut(
+        ?ModuleSettingsServiceInterface $settings = null,
+        ?LoginTokenRepositoryInterface $loginTokenRepository = null
+    ): SessionEvictionFacadeInterface {
+        return new SessionEvictionFacade(
+            settings: $settings ?? $this->createStub(ModuleSettingsServiceInterface::class),
+            loginTokenRepository: $loginTokenRepository ?? $this->createStub(LoginTokenRepositoryInterface::class)
+        );
+    }
 }
