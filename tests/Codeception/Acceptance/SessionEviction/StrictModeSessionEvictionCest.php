@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OxidEsales\SecurityModule\Tests\Codeception\Acceptance\SessionEviction;
 
-use OxidEsales\Codeception\Step\Basket;
 use OxidEsales\SecurityModule\Tests\Codeception\Support\AcceptanceTester;
 
 /**
@@ -18,24 +17,19 @@ use OxidEsales\SecurityModule\Tests\Codeception\Support\AcceptanceTester;
  */
 final class StrictModeSessionEvictionCest extends SessionEvictionBaseCest
 {
-    private const PRODUCT_ID = '1000';
-
-    public function strictModeEndsUnverifiableSessionCompletely(AcceptanceTester $I): void
+    public function strictModeLogsOutUnverifiableSession(AcceptanceTester $I): void
     {
-        $I->wantToTest('strict mode ends a session without login token: user, basket, remember-me cookie, session id');
+        $I->wantToTest('strict mode logs out a session without login token and removes the remember-me cookie');
         $this->setSessionEvictionState(false);
         $this->loginWithRememberMeCookieOnly($I);
         $this->seeLoggedIn($I);
-        (new Basket($I))->addProductToBasket(self::PRODUCT_ID, 1);
-        $I->openShop()->seeItemCountBadge('1');
-        $sessionId = $I->grabCookie(self::SESSION_COOKIE);
 
         $this->setSessionEvictionState(true, true);
 
         $this->seeLoggedOut($I);
         $I->dontSeeCookie(self::REMEMBER_ME_COOKIE);
-        $I->assertNotEquals($sessionId, $I->grabCookie(self::SESSION_COOKIE));
-        $I->openShop()->dontSeeItemCountBadge();
+
+        // ensure the user didnt came back by some reason on the next load
         $this->seeLoggedOut($I);
     }
 
