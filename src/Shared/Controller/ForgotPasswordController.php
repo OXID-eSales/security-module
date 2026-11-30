@@ -15,7 +15,7 @@ use OxidEsales\Eshop\Core\UtilsView;
 use OxidEsales\SecurityModule\Captcha\Service\CaptchaServiceInterface;
 use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
-use OxidEsales\SecurityModule\SessionEviction\Service\SessionEvictionServiceInterface;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
 use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 
 /**
@@ -54,7 +54,11 @@ class ForgotPasswordController extends ForgotPasswordController_parent
 
         if ($userId !== null && $result === self::RESET_SUCCESS_ACTION) {
             $this->getService(UserEmailVerificationFacadeInterface::class)->confirmEmailAfterPasswordReset($userId);
-            $this->getService(SessionEvictionServiceInterface::class)->bindLoginTokenToSessionUser();
+
+            // todo-medium: check if the user load should not be moved into the eviction repository
+            $resetUser = $this->getService(UserModelFactoryInterface::class)->create();
+            $resetUser->load($userId);
+            $this->getService(SessionEvictionFacadeInterface::class)->replaceLoginToken($resetUser);
         }
 
         return $result;
