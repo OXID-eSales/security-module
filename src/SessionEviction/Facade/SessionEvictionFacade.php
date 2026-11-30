@@ -55,5 +55,8 @@ class SessionEvictionFacade implements SessionEvictionFacadeInterface
 
     public function replaceLoginToken(User $user): void
     {
+        if ($this->settings->isEnabled()) {
+            $this->loginTokenRepository->bindLoginToken($user);
+        }
     }
 }

@@ -155,6 +155,50 @@ final class SessionEvictionFacadeTest extends TestCase
         $sut->bindLoginTokenIfMissing($userStub);
     }
 
+    #[Test]
+    public function replaceLoginTokenDoesNotUseTheLoginTokenRepositoryWhenTheFeatureIsDisabled(): void
+    {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => false
+        ]);
+
+        $loginTokenRepositorySpy = $this->createMock(LoginTokenRepositoryInterface::class);
+        $loginTokenRepositorySpy->expects($this->never())
+            ->method($this->anything());
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            loginTokenRepository: $loginTokenRepositorySpy
+        );
+
+        $userStub = $this->createStub(User::class);
+        $sut->replaceLoginToken($userStub);
+    }
+
+    #[Test]
+    public function replaceLoginTokenRequestsBindingForTheGivenUserWithoutCheckingTheExistingLoginToken(): void
+    {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => true
+        ]);
+
+        $userStub = $this->createStub(User::class);
+
+        $loginTokenRepositorySpy = $this->createMock(LoginTokenRepositoryInterface::class);
+        $loginTokenRepositorySpy->expects($this->never())
+            ->method('hasLoginToken');
+        $loginTokenRepositorySpy->expects($this->once())
+            ->method('bindLoginToken')
+            ->with($userStub);
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            loginTokenRepository: $loginTokenRepositorySpy
+        );
+
+        $sut->replaceLoginToken($userStub);
+    }
+
     public static function noLoginTokenEvictionCasesDataProvider(): Generator
     {
         yield 'strict mode, normal login evicts' => [
