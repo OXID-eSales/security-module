@@ -23,7 +23,7 @@ final class SessionEvictionFacadeTest extends TestCase
 {
     #[Test]
     #[DataProvider('strictModeCasesDataProvider')]
-    public function shouldUserBeEvictedIsFalseWhenTheFeatureIsDisabled(
+    public function shouldUserBeEvictedIsFalseWithoutUsingTheLoginTokenRepositoryWhenTheFeatureIsDisabled(
         bool $isStrict
     ): void {
         $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
@@ -31,8 +31,13 @@ final class SessionEvictionFacadeTest extends TestCase
             'isStrict' => $isStrict
         ]);
 
+        $loginTokenRepositorySpy = $this->createMock(LoginTokenRepositoryInterface::class);
+        $loginTokenRepositorySpy->expects($this->never())
+            ->method($this->anything());
+
         $sut = $this->getSut(
-            settings: $settingsStub
+            settings: $settingsStub,
+            loginTokenRepository: $loginTokenRepositorySpy
         );
 
         $userStub = $this->createStub(User::class);
