@@ -14,10 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     ("hard exit"), both off by default
   - Without strict mode, a session that already existed when the setting was enabled is only covered
     after its next request; one that stays idle until the password change remains logged in
-  - Strict mode ends sessions without a verifiable login state completely: the user is logged out,
-    the basket, all other session data and the remember-me cookie are removed and a new session is
-    started. Sessions opened by passwordless customer impersonation — with no verifiable login token — are
-    ended as well. Any login that runs the normal password check is unaffected
+  - Strict mode logs out sessions without a verifiable login state the same way the shop logs out a
+    session after a password change: the login, the selected payment data and the remember-me cookie
+    are removed, the session and its basket are kept. Sessions opened by passwordless customer
+    impersonation — with no verifiable login token — are logged out as well. Any login that runs the
+    normal password check is unaffected
 - Strip session token (stoken) from GET form URLs (search, attribute filter) via new Form Security admin setting.
   The session id (sid) is still emitted when the shop needs it (e.g. cookieless sessions), so the session/basket is not
   lost on submit.

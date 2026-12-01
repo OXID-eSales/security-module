@@ -132,12 +132,12 @@ against the password.
 
 - Without strict mode, a session that already existed when the feature was enabled is only covered after its
   next request. If it stays idle until the password change, it remains logged in.
-- Strict mode ends every logged-in session that cannot be verified against the password completely: the user is
-  logged out, the basket, all other session data and the remember-me cookie are removed and a new session is
-  started.
-- **Customer-impersonation sessions opened without a password are ended too.** Integrations that drop a customer
+- Strict mode logs out every logged-in session that cannot be verified against the password, the same way the shop
+  logs out a session after a password change: the login, the selected payment data and the remember-me cookie are
+  removed. The session itself and its basket are kept.
+- **Customer-impersonation sessions opened without a password are logged out too.** Integrations that drop a customer
   straight into a live storefront session ("log in as / view shop as customer") without a password check create a
-  session with no login token, so strict mode cannot verify it and ends it on the customer's next request. A login
+  session with no login token, so strict mode cannot verify it and logs it out on the customer's next request. A login
   that runs the normal password check is unaffected. Do not enable strict mode if you rely on such passwordless
   impersonation.
 - OXAPI (GraphQL) tokens are not affected by this feature.

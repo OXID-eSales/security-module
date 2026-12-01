@@ -81,11 +81,11 @@ $aLang = [
     'SHOP_MODULE_oeSecuritySessionEvictionStrict'        => 'Hard Exit: auch nicht verifizierbare Sitzungen abmelden',
     'HELP_SHOP_MODULE_oeSecuritySessionEvictionStrict'   => 'Nur wirksam, wenn die obige Einstellung aktiviert ist. Wenn aktiv, wird eine Sitzung mit ' .
         'angemeldetem Benutzer, aber ohne verifizierbaren Anmeldestatus (zum Beispiel eine Sitzung, die vor ' .
-        'Aktivierung der Funktion bestand) bei ihrer nächsten Anfrage vollständig beendet: Der Benutzer ' .
-        'wird abgemeldet, der Warenkorb und alle anderen Sitzungsdaten werden gelöscht, das ' .
-        '„Angemeldet bleiben“-Cookie wird entfernt und eine neue Sitzung gestartet. Achtung: Auch Sitzungen, ' .
-        'die ohne Passwort im Namen eines Kunden geöffnet werden („als Kunde anmelden“ / „Shop als Kunde ' .
-        'ansehen“), haben kein Anmelde-Token und werden ebenfalls beendet. Eine Anmeldung mit der normalen ' .
-        'Passwortprüfung ist nicht betroffen. Aktivieren Sie diese Einstellung nicht, wenn Sie auf ein ' .
-        'solches Anmelden ohne Passwort angewiesen sind. Standardmäßig deaktiviert.',
+        'Aktivierung der Funktion bestand) bei ihrer nächsten Anfrage abgemeldet: Die Anmeldung, die ' .
+        'gewählten Zahlungsdaten und das „Angemeldet bleiben“-Cookie werden entfernt, die Sitzung und ihr ' .
+        'Warenkorb bleiben erhalten. Achtung: Auch Sitzungen, die ohne Passwort im Namen eines Kunden ' .
+        'geöffnet werden („als Kunde anmelden“ / „Shop als Kunde ansehen“), haben kein Anmelde-Token und ' .
+        'werden ebenfalls abgemeldet. Eine Anmeldung mit der normalen Passwortprüfung ist nicht betroffen. ' .
+        'Aktivieren Sie diese Einstellung nicht, wenn Sie auf ein solches Anmelden ohne Passwort ' .
+        'angewiesen sind. Standardmäßig deaktiviert.',
 ];
