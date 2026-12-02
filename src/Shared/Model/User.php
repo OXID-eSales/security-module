@@ -11,6 +11,7 @@ namespace OxidEsales\SecurityModule\Shared\Model;
 
 use OxidEsales\SecurityModule\Authentication\TwoFactorAuth\Service\TwoFAUserServiceInterface;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
 
 /**
  * User model extended
@@ -45,5 +46,25 @@ class User extends User_parent
                 $twoFAUserService->startChallengeForUser($userId);
             }
         }
+    }
+
+    /**
+     * @SuppressWarnings("PHPMD.BooleanArgumentFlag")
+     */
+    public function loadActiveUser($blForceAdmin = false)
+    {
+        if (!parent::loadActiveUser($blForceAdmin)) {
+            return false;
+        }
+
+        $sessionEvictionFacade = $this->getService(SessionEvictionFacadeInterface::class);
+        if ($sessionEvictionFacade->shouldUserBeEvicted($this)) {
+            $this->logout();
+            return false;
+        }
+
+        $sessionEvictionFacade->bindLoginTokenIfMissing($this);
+
+        return true;
     }
 }

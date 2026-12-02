@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace OxidEsales\SecurityModule\Shared\Controller;
 
 use OxidEsales\Eshop\Core\Exception\StandardException;
-use OxidEsales\Eshop\Core\Registry;
+use OxidEsales\Eshop\Core\Request;
+use OxidEsales\Eshop\Core\UtilsView;
 use OxidEsales\SecurityModule\Captcha\Service\CaptchaServiceInterface;
 use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
+use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
 use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 
 /**
@@ -35,10 +37,10 @@ class ForgotPasswordController extends ForgotPasswordController_parent
 
         try {
             $captchaService->validate(
-                Registry::getRequest()
+                $this->getService(Request::class)
             );
         } catch (StandardException $e) {
-            Registry::getUtilsView()->addErrorToDisplay($e->getMessage());
+            $this->getService(UtilsView::class)->addErrorToDisplay($e->getMessage());
             return false;
         }
 
@@ -52,6 +54,11 @@ class ForgotPasswordController extends ForgotPasswordController_parent
 
         if ($userId !== null && $result === self::RESET_SUCCESS_ACTION) {
             $this->getService(UserEmailVerificationFacadeInterface::class)->confirmEmailAfterPasswordReset($userId);
+
+            // todo-medium: check if the user load should not be moved into the eviction repository
+            $resetUser = $this->getService(UserModelFactoryInterface::class)->create();
+            $resetUser->load($userId);
+            $this->getService(SessionEvictionFacadeInterface::class)->replaceLoginToken($resetUser);
         }
 
         return $result;
