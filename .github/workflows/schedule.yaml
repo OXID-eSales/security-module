@@ -23,3 +23,59 @@ jobs:
       CACHE_SECRET_KEY: ${{ secrets.CACHE_SECRET_KEY }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  matrix_76x_graphql_base_beta_weekly:
+    uses: oxid-eSales/github-actions/.github/workflows/universal_workflow_light.yaml@v5
+    with:
+      testplan: '~/defaults/7.6.x.yaml,~/defaults/scheduled.yaml,~/module-security.yaml,~/_custom.yaml'
+      runs_on: '"ubuntu-latest"'
+      defaults: 'v5'
+      plan_folder: '.github/oxid-esales'
+      custom_testplan_yaml: |
+        global:
+          title: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}'
+        init:
+          cache:
+            # Separate testplan cache, so this job never shares the cache key with
+            # the 7.6 job of the same run and loses its _custom.yaml
+            name: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}-testplan-{{ .Env.GITHUB_REPOSITORY_ID }}-{{ .Github.SHA }}-{{ .Github.RunID }}'
+        install:
+          composer:
+            transform: |
+              {
+                "require": {
+                  "oxid-esales/graphql-base": "dev-b-7.7.x-beta"
+                },
+                "require-dev": {
+                  "oxid-esales/oxideshop-ce": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/twig-component": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/twig-admin-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/apex-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/developer-tools": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/graphql-base": "dev-b-7.7.x-beta"
+                },
+                "autoload-dev": {
+                  "psr-4": {
+                    "OxidEsales\\GraphQL\\Base\\Tests\\": "./vendor/oxid-esales/graphql-base/tests"
+                  }
+                },
+                "config": {
+                  "allow-plugins": {
+                    "oxid-esales/oxideshop-composer-plugin": true,
+                    "oxid-esales/oxideshop-unified-namespace-generator": true
+                  }
+                }
+              }
+        sonarcloud:
+          matrix:
+            testplan: 'skip'
+        finish:
+          slack_title: 'Matrix-76x-graphql-base-beta-Weekly-{{ .Github.EventName }}-{{ .Github.RefName }}'
+    secrets:
+      DOCKER_HUB_USER: ${{ secrets.DOCKER_HUB_USER }}
+      DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+      CACHE_ENDPOINT: ${{ secrets.CACHE_ENDPOINT }}
+      CACHE_ACCESS_KEY: ${{ secrets.CACHE_ACCESS_KEY }}
+      CACHE_SECRET_KEY: ${{ secrets.CACHE_SECRET_KEY }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

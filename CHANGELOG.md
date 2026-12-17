@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A successful password reset confirms a pending email verification, in the storefront and via OXAPI
     (`customerPasswordReset` of `oxid-esales/graphql-storefront`)
   - `ERROR_MESSAGE_USER_USEREXISTS` now points customers to "Forgot password" before contacting the support
+- Allow installation with graphql-base `b-7.7.x-beta`
+- Explicit conflict with OXID eShop 7.7 and higher
 
 ### Changed
 - Update module to work with OXID eShop 7.6

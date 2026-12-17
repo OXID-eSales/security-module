@@ -30,6 +30,14 @@ on:
         options: ['no', 'v0']
         description: 'Use the dev version of github actions'
         default: 'no'
+      graphql_base_version:
+        type: choice
+        options:
+          - 'both'
+          - 'b-7.6.x'
+          - 'b-7.7.x-beta'
+        default: 'both'
+        description: 'graphql-base branch(es) to test against (only for the stable github actions)'
 
 jobs:
   build_testplan:
@@ -55,11 +63,11 @@ jobs:
           esac
 
           # shellcheck disable=SC2088
-          TESTPLAN="~/defaults/7.6.x.yaml,${LIMIT}~/${{inputs.scenario}}.yaml"
+          TESTPLAN="~/defaults/7.6.x.yaml,${LIMIT}~/${{inputs.scenario}}.yaml,~/_custom.yaml"
           echo "testplan=${TESTPLAN}" | tee -a "${GITHUB_OUTPUT}"
 
   dispatch_stable:
-    if: ${{ inputs.use_dev_version == 'no' }}
+    if: ${{ inputs.use_dev_version == 'no' && (inputs.graphql_base_version == 'both' || inputs.graphql_base_version == 'b-7.6.x') }}
     needs: build_testplan
     uses: oxid-eSales/github-actions/.github/workflows/universal_workflow_light.yaml@v5
     with:
@@ -67,6 +75,57 @@ jobs:
       runs_on: '"ubuntu-latest"'
       defaults: 'v5'
       plan_folder: '.github/oxid-esales'
+    secrets:
+      DOCKER_HUB_USER: ${{ secrets.DOCKER_HUB_USER }}
+      DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+      CACHE_ENDPOINT: ${{ secrets.CACHE_ENDPOINT }}
+      CACHE_ACCESS_KEY: ${{ secrets.CACHE_ACCESS_KEY }}
+      CACHE_SECRET_KEY: ${{ secrets.CACHE_SECRET_KEY }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  dispatch_graphql_base_7_7_beta:
+    if: ${{ inputs.use_dev_version == 'no' && (inputs.graphql_base_version == 'both' || inputs.graphql_base_version == 'b-7.7.x-beta') }}
+    needs: build_testplan
+    uses: oxid-eSales/github-actions/.github/workflows/universal_workflow_light.yaml@v5
+    with:
+      testplan: ${{ needs.build_testplan.outputs.testplan }}
+      runs_on: '"ubuntu-latest"'
+      defaults: 'v5'
+      plan_folder: '.github/oxid-esales'
+      custom_testplan_yaml: |
+        global:
+          title: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}'
+        init:
+          cache:
+            # Separate testplan cache, otherwise the 7.6 job of the same run may win
+            # the shared default cache key and this job loses its _custom.yaml
+            name: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}-testplan-{{ .Env.GITHUB_REPOSITORY_ID }}-{{ .Github.SHA }}-{{ .Github.RunID }}'
+        install:
+          composer:
+            transform: |
+              {
+                "require": {
+                  "oxid-esales/graphql-base": "dev-b-7.7.x-beta"
+                },
+                "require-dev": {
+                  "oxid-esales/twig-component": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/twig-admin-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/apex-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/developer-tools": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/graphql-storefront": "dev-b-7.6.x-graphql-base-beta-OXDEV-10753"
+                },
+                "autoload-dev": {
+                  "psr-4": {
+                    "OxidEsales\\GraphQL\\Base\\Tests\\": "./vendor/oxid-esales/graphql-base/tests"
+                  }
+                }
+              }
+        sonarcloud:
+          matrix:
+            testplan: 'skip'
+        finish:
+          slack_title: 'Security module with graphql-base beta ({{ .Github.EventName }}-{{ .Github.RefName }}) by {{ .Github.Actor }}'
     secrets:
       DOCKER_HUB_USER: ${{ secrets.DOCKER_HUB_USER }}
       DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
