@@ -17,13 +17,15 @@ use OxidEsales\EshopCommunity\Core\Di\ContainerFacade;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Facade\ModuleSettingServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Session\SessionInterface;
-use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface;
 use OxidEsales\SecurityModule\Core\Module;
 use OxidEsales\SecurityModule\EmailVerification\Infrastructure\Repository\PendingVerificationRepositoryInterface;
 use OxidEsales\SecurityModule\EmailVerification\Service\PendingUserSessionInterface;
 use OxidEsales\SecurityModule\EmailVerification\Settings\EmailVerificationSettings;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
 use OxidEsales\SecurityModule\Shared\Component\UserComponent as SecurityModuleUserComponent;
+use OxidEsales\SecurityModule\Shared\Service\RedirectService;
+use OxidEsales\SecurityModule\Shared\Service\RedirectServiceInterface;
 use OxidEsales\SecurityModule\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
@@ -102,7 +104,7 @@ class UserComponentEmailVerificationTest extends IntegrationTestCase
         $this->getModuleSettingService()->saveBoolean(EmailVerificationSettings::ACTIVE, true, Module::MODULE_ID);
 
         try {
-            $sut = $this->getSut([Utils::class => $utilsSpy]);
+            $sut = $this->getSut([RedirectServiceInterface::class => new RedirectService($utilsSpy)]);
 
             $this->assertSame('user', $sut->login());
             $this->assertSame($userId, $this->get(PendingUserSessionInterface::class)->getPendingUserId());
@@ -160,9 +162,9 @@ class UserComponentEmailVerificationTest extends IntegrationTestCase
     {
         $services = array_merge(
             [
-                ModuleSettingsServiceInterface::class => $this->createConfiguredStub(
-                    ModuleSettingsServiceInterface::class,
-                    ['isCaptchaEnabled' => false, 'isHoneyPotCaptchaEnabled' => false]
+                ShopFormCaptchaValidatorInterface::class => $this->createConfiguredStub(
+                    ShopFormCaptchaValidatorInterface::class,
+                    ['isValid' => true]
                 ),
             ],
             $serviceOverrides

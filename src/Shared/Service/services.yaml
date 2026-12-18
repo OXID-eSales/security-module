@@ -1,0 +1,10 @@
+services:
+  _defaults:
+    autowire: true
+    public: false
+    bind:
+      OxidEsales\Eshop\Core\Utils: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getUtils()'
+
+  OxidEsales\SecurityModule\Shared\Service\RedirectServiceInterface:
+    class: OxidEsales\SecurityModule\Shared\Service\RedirectService
+    public: true

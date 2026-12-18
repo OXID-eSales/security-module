@@ -21,6 +21,8 @@ use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Facade\ModuleSettingServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Session\SessionInterface;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidator;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface;
 use OxidEsales\SecurityModule\Captcha\Service\CaptchaServiceInterface;
 use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
 use OxidEsales\SecurityModule\Core\Module;
@@ -202,13 +204,13 @@ class ForgotPasswordControllerTest extends IntegrationTestCase
     {
         $services = array_merge(
             [
-                ModuleSettingsServiceInterface::class => $this->createConfiguredStub(
-                    ModuleSettingsServiceInterface::class,
-                    ['isCaptchaEnabled' => true]
+                ShopFormCaptchaValidatorInterface::class => new ShopFormCaptchaValidator(
+                    $serviceOverrides[CaptchaServiceInterface::class]
+                        ?? $this->createStub(CaptchaServiceInterface::class),
+                    $this->createConfiguredStub(ModuleSettingsServiceInterface::class, ['isCaptchaEnabled' => true]),
+                    $this->requestMock,
+                    $this->utilsViewSpy
                 ),
-                CaptchaServiceInterface::class => $this->createStub(CaptchaServiceInterface::class),
-                Request::class => $this->requestMock,
-                UtilsView::class => $this->utilsViewSpy,
             ],
             $serviceOverrides
         );

@@ -7,6 +7,7 @@ services:
       OxidEsales\Eshop\Core\Request: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getRequest()'
       OxidEsales\Eshop\Core\Session: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getSession()'
       OxidEsales\Eshop\Core\Language: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getLang()'
+      OxidEsales\Eshop\Core\UtilsView: '@=service("OxidEsales\\SecurityModule\\Core\\Registry").getUtilsView()'
 
   OxidEsales\SecurityModule\Captcha\Infrastructure\LanguageWrapperInterface:
     class: OxidEsales\SecurityModule\Captcha\Infrastructure\LanguageWrapper
@@ -47,6 +48,10 @@ services:
 
   OxidEsales\SecurityModule\Captcha\Form\ContactFormCaptchaValidatorInterface:
     class: OxidEsales\SecurityModule\Captcha\Form\ContactFormCaptchaValidator
+
+  OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface:
+    class: OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidator
+    public: true
 
   OxidEsales\SecurityModule\Captcha\Form\ContactFormDecorator:
     decorates: OxidEsales\EshopCommunity\Internal\Domain\Contact\Form\ContactFormBridgeInterface

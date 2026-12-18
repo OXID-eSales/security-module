@@ -20,10 +20,14 @@ use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInt
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Facade\ModuleSettingServiceInterface;
 use OxidEsales\EshopCommunity\Tests\Integration\IntegrationTestCase;
 use OxidEsales\SecurityModule\Authentication\TwoFactorAuth\Settings\TwoFAShopSettings;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidator;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface;
 use OxidEsales\SecurityModule\Captcha\Service\CaptchaServiceInterface;
 use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
 use OxidEsales\SecurityModule\Shared\Component\UserComponent as SecurityModuleUserComponent;
 use OxidEsales\SecurityModule\Core\Module;
+use OxidEsales\SecurityModule\Shared\Service\RedirectService;
+use OxidEsales\SecurityModule\Shared\Service\RedirectServiceInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 #[AllowMockObjectsWithoutExpectations]
@@ -213,7 +217,7 @@ class UserComponentTest extends IntegrationTestCase
         $utilsMock->expects($this->once())->method('redirect');
 
         $sut = $this->getSut([
-            Utils::class => $utilsMock,
+            RedirectServiceInterface::class => new RedirectService($utilsMock),
             ModuleSettingsServiceInterface::class => $this->createConfiguredStub(
                 ModuleSettingsServiceInterface::class,
                 ['isCaptchaEnabled' => false, 'isHoneyPotCaptchaEnabled' => false]
@@ -253,15 +257,21 @@ class UserComponentTest extends IntegrationTestCase
 
     private function getSut(array $serviceOverrides = []): SecurityModuleUserComponent
     {
+        $settings = $serviceOverrides[ModuleSettingsServiceInterface::class] ?? $this->createConfiguredStub(
+            ModuleSettingsServiceInterface::class,
+            ['isCaptchaEnabled' => true, 'isHoneyPotCaptchaEnabled' => false]
+        );
+        $captchaService = $serviceOverrides[CaptchaServiceInterface::class]
+            ?? $this->createStub(CaptchaServiceInterface::class);
+
         $services = array_merge(
             [
-                ModuleSettingsServiceInterface::class => $this->createConfiguredStub(
-                    ModuleSettingsServiceInterface::class,
-                    ['isCaptchaEnabled' => true, 'isHoneyPotCaptchaEnabled' => false]
+                ShopFormCaptchaValidatorInterface::class => new ShopFormCaptchaValidator(
+                    $captchaService,
+                    $settings,
+                    $this->requestMock,
+                    $this->utilsViewSpy
                 ),
-                CaptchaServiceInterface::class => $this->createStub(CaptchaServiceInterface::class),
-                Request::class => $this->requestMock,
-                UtilsView::class => $this->utilsViewSpy,
             ],
             $serviceOverrides
         );

@@ -9,11 +9,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\SecurityModule\Shared\Controller;
 
-use OxidEsales\Eshop\Core\Exception\StandardException;
-use OxidEsales\Eshop\Core\Request;
-use OxidEsales\Eshop\Core\UtilsView;
-use OxidEsales\SecurityModule\Captcha\Service\CaptchaServiceInterface;
-use OxidEsales\SecurityModule\Captcha\Service\ModuleSettingsServiceInterface;
+use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
 use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
 use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
@@ -28,19 +24,7 @@ class ForgotPasswordController extends ForgotPasswordController_parent
 
     public function forgotPassword(): ?bool
     {
-        $settingsService = $this->getService(ModuleSettingsServiceInterface::class);
-        if (!$settingsService->isCaptchaEnabled() && !$settingsService->isHoneyPotCaptchaEnabled()) {
-            return parent::forgotPassword();
-        }
-
-        $captchaService = $this->getService(CaptchaServiceInterface::class);
-
-        try {
-            $captchaService->validate(
-                $this->getService(Request::class)
-            );
-        } catch (StandardException $e) {
-            $this->getService(UtilsView::class)->addErrorToDisplay($e->getMessage());
+        if (!$this->getService(ShopFormCaptchaValidatorInterface::class)->isValid()) {
             return false;
         }
 
