@@ -14,6 +14,7 @@ use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacade;
 use OxidEsales\SecurityModule\SessionEviction\Facade\SessionEvictionFacadeInterface;
 use OxidEsales\SecurityModule\SessionEviction\Infrastructure\Repository\LoginTokenRepositoryInterface;
 use OxidEsales\SecurityModule\SessionEviction\Service\ModuleSettingsServiceInterface;
+use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -204,6 +205,68 @@ final class SessionEvictionFacadeTest extends TestCase
         $sut->replaceLoginToken($userStub);
     }
 
+    #[Test]
+    public function isAdminSessionValidIsTrueWithoutLoadingTheAdminUserWhenTheFeatureIsDisabled(): void
+    {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => false
+        ]);
+
+        $userModelFactorySpy = $this->createMock(UserModelFactoryInterface::class);
+        $userModelFactorySpy->expects($this->never())
+            ->method($this->anything());
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            userModelFactory: $userModelFactorySpy
+        );
+
+        $this->assertTrue($sut->isAdminSessionValid());
+    }
+
+    #[Test]
+    #[DataProvider('adminUserLoadingCasesDataProvider')]
+    public function isAdminSessionValidReflectsLoadingTheAdminUserWhenTheFeatureIsEnabled(
+        ?bool $isAdminUserLoaded,
+        bool $expectedResult
+    ): void {
+        $settingsStub = $this->createConfiguredStub(ModuleSettingsServiceInterface::class, [
+            'isEnabled' => true
+        ]);
+
+        $userSpy = $this->createMock(User::class);
+        $userSpy->expects($this->once())
+            ->method('loadAdminUser')
+            ->willReturn($isAdminUserLoaded);
+
+        $userModelFactoryStub = $this->createConfiguredStub(UserModelFactoryInterface::class, [
+            'create' => $userSpy
+        ]);
+
+        $sut = $this->getSut(
+            settings: $settingsStub,
+            userModelFactory: $userModelFactoryStub
+        );
+
+        $this->assertSame($expectedResult, $sut->isAdminSessionValid());
+    }
+
+    public static function adminUserLoadingCasesDataProvider(): Generator
+    {
+        yield 'admin user loaded' => [
+            'isAdminUserLoaded' => true,
+            'expectedResult' => true,
+        ];
+        yield 'admin user rejected' => [
+            'isAdminUserLoaded' => false,
+            'expectedResult' => false,
+        ];
+        yield 'admin user not found' => [
+            'isAdminUserLoaded' => null,
+            'expectedResult' => false,
+        ];
+    }
+
     public static function noLoginTokenEvictionCasesDataProvider(): Generator
     {
         yield 'strict mode, normal login evicts' => [
@@ -240,11 +303,13 @@ final class SessionEvictionFacadeTest extends TestCase
 
     private function getSut(
         ?ModuleSettingsServiceInterface $settings = null,
-        ?LoginTokenRepositoryInterface $loginTokenRepository = null
+        ?LoginTokenRepositoryInterface $loginTokenRepository = null,
+        ?UserModelFactoryInterface $userModelFactory = null
     ): SessionEvictionFacadeInterface {
         return new SessionEvictionFacade(
             settings: $settings ?? $this->createStub(ModuleSettingsServiceInterface::class),
-            loginTokenRepository: $loginTokenRepository ?? $this->createStub(LoginTokenRepositoryInterface::class)
+            loginTokenRepository: $loginTokenRepository ?? $this->createStub(LoginTokenRepositoryInterface::class),
+            userModelFactory: $userModelFactory ?? $this->createStub(UserModelFactoryInterface::class)
         );
     }
 }

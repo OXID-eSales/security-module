@@ -13,6 +13,11 @@ class_alias(
 );
 
 class_alias(
+    \OxidEsales\Eshop\Core\Utils::class,
+    \OxidEsales\SecurityModule\Shared\Core\Utils_parent::class
+);
+
+class_alias(
     \OxidEsales\Eshop\Core\ViewConfig::class,
     \OxidEsales\SecurityModule\Shared\Core\ViewConfig_parent::class
 );

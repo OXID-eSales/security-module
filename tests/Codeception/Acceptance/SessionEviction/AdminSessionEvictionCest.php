@@ -26,6 +26,24 @@ final class AdminSessionEvictionCest extends SessionEvictionBaseCest
     private const ADMIN_PASSWORD_HASH = '6cb4a34e1b66d3445108cd91b67f98b9';
     private const ADMIN_PASSWORD_SALT = '6631386565336161636139613634663766383538633566623662613036636539';
 
+    private const AJAX_REQUEST_SCRIPT = <<<'JS'
+        const done = arguments[arguments.length - 1];
+        const collectMarkup = (frame) => [
+            frame.document.documentElement.innerHTML,
+            ...Array.from(frame.frames).flatMap(collectMarkup)
+        ];
+        const stoken = collectMarkup(window.top).join(' ').match(/stoken=([A-Za-z0-9]+)/)[1];
+        const query = new URLSearchParams({
+            container: 'user_main',
+            cmpid: 'container1',
+            synchoxid: arguments[0],
+            stoken: stoken
+        });
+        fetch('/admin/oxajax.php?' + query, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+            .then((response) => response.text())
+            .then((body) => done(body.trim().startsWith('{')));
+        JS;
+
     private string $loginUserField = '#usr';
 
     public function _before(AcceptanceTester $I): void
@@ -47,12 +65,21 @@ final class AdminSessionEvictionCest extends SessionEvictionBaseCest
 
         $this->loginToAdmin($I);
 
-        $I->updateInDatabase(
-            'oxuser',
-            ['OXPASSWORD' => password_hash(uniqid('password'), PASSWORD_BCRYPT)],
-            ['OXID' => self::ADMIN_OXID]
-        );
+        $this->changeAdminPasswordElsewhere($I);
 
+        $this->seeAdminLoginForm($I);
+    }
+
+    public function otherAdminSessionIsLoggedOutOnAjaxRequestAfterPasswordChange(AcceptanceTester $I): void
+    {
+        $I->wantToTest('an admin session is logged out on an oxajax.php request after the password changes elsewhere');
+
+        $this->loginToAdmin($I);
+        $I->assertTrue($this->isAjaxRequestProcessed($I));
+
+        $this->changeAdminPasswordElsewhere($I);
+
+        $I->assertFalse($this->isAjaxRequestProcessed($I));
         $this->seeAdminLoginForm($I);
     }
 
@@ -76,6 +103,20 @@ final class AdminSessionEvictionCest extends SessionEvictionBaseCest
         $I->amOnPage($adminLoginPage->URL);
 
         return $adminLoginPage->login(self::ADMIN_LOGIN, self::ADMIN_PASSWORD);
+    }
+
+    private function changeAdminPasswordElsewhere(AcceptanceTester $I): void
+    {
+        $I->updateInDatabase(
+            'oxuser',
+            ['OXPASSWORD' => password_hash(uniqid('password'), PASSWORD_BCRYPT)],
+            ['OXID' => self::ADMIN_OXID]
+        );
+    }
+
+    private function isAjaxRequestProcessed(AcceptanceTester $I): bool
+    {
+        return (bool) $I->executeAsyncJS(self::AJAX_REQUEST_SCRIPT, [self::ADMIN_OXID]);
     }
 
     private function seeAdminLoginForm(AcceptanceTester $I): void

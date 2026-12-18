@@ -12,12 +12,14 @@ namespace OxidEsales\SecurityModule\SessionEviction\Facade;
 use OxidEsales\Eshop\Application\Model\User;
 use OxidEsales\SecurityModule\SessionEviction\Infrastructure\Repository\LoginTokenRepositoryInterface;
 use OxidEsales\SecurityModule\SessionEviction\Service\ModuleSettingsServiceInterface;
+use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 
 class SessionEvictionFacade implements SessionEvictionFacadeInterface
 {
     public function __construct(
         private readonly ModuleSettingsServiceInterface $settings,
-        private readonly LoginTokenRepositoryInterface $loginTokenRepository
+        private readonly LoginTokenRepositoryInterface $loginTokenRepository,
+        private readonly UserModelFactoryInterface $userModelFactory
     ) {
     }
 
@@ -58,5 +60,14 @@ class SessionEvictionFacade implements SessionEvictionFacadeInterface
         if ($this->settings->isEnabled()) {
             $this->loginTokenRepository->bindLoginToken($user);
         }
+    }
+
+    public function isAdminSessionValid(): bool
+    {
+        if (!$this->settings->isEnabled()) {
+            return true;
+        }
+
+        return (bool) $this->userModelFactory->create()->loadAdminUser();
     }
 }

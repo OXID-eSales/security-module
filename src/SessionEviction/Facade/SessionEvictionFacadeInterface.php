@@ -16,4 +16,6 @@ interface SessionEvictionFacadeInterface
     public function bindLoginTokenIfMissing(User $user): void;
 
     public function replaceLoginToken(User $user): void;
+
+    public function isAdminSessionValid(): bool;
 }

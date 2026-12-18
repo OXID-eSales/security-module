@@ -41,6 +41,7 @@ $aModule = [
         \OxidEsales\Eshop\Application\Controller\RegisterController::class => \OxidEsales\SecurityModule\Shared\Controller\RegisterController::class,
         \OxidEsales\Eshop\Application\Model\User::class => \OxidEsales\SecurityModule\Shared\Model\User::class,
         \OxidEsales\Eshop\Core\InputValidator::class    => \OxidEsales\SecurityModule\Shared\Core\InputValidator::class,
+        \OxidEsales\Eshop\Core\Utils::class             => \OxidEsales\SecurityModule\Shared\Core\Utils::class,
         \OxidEsales\Eshop\Core\ViewConfig::class        => \OxidEsales\SecurityModule\Shared\Core\ViewConfig::class
     ],
     'controllers' => [
