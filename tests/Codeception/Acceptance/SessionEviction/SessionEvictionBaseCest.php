@@ -50,7 +50,7 @@ abstract class SessionEvictionBaseCest extends BaseCest
 
     public function _after(AcceptanceTester $I): void
     {
-        $this->setSessionEvictionState(false);
+        $this->setSessionEvictionState(true, true);
         Registry::getConfig()->saveShopConfVar('bool', 'blShowRememberMe', $this->originalRememberMe);
         $this->restoreFixtureUser($I);
     }

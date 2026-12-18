@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sessions on the next request, including the session that performed the change, for storefront
   customers and admin users
   - Module settings `oeSecuritySessionEvictionEnable` and `oeSecuritySessionEvictionStrict`
-    ("hard exit"), both off by default
+    ("hard exit"), both on by default
   - Without strict mode, a session that already existed when the setting was enabled is only covered
     after its next request; one that stays idle until the password change remains logged in
   - Strict mode logs out sessions without a verifiable login state the same way the shop logs out a

@@ -73,7 +73,7 @@ $aLang = [
         'It covers standard login, remember-me auto-login, the forgot-password reset and registration ' .
         'confirmation. A session that already existed when this setting was enabled is only covered after ' .
         'its next request; if it stays idle until the password change, it remains logged in. For full ' .
-        'protection, also enable the hard exit below.',
+        'protection, keep the hard exit below enabled.',
     'SHOP_MODULE_oeSecuritySessionEvictionStrict'        => 'Hard exit: also evict sessions that cannot be verified',
     'HELP_SHOP_MODULE_oeSecuritySessionEvictionStrict'   => 'Only takes effect when the setting above is enabled. When on, a session that has a logged-in ' .
         'user but no verifiable login state (for example a session that existed before the feature was ' .
@@ -81,6 +81,6 @@ $aLang = [
         'me logged in" cookie are removed, the session and its basket are kept. Warning: ' .
         'customer-impersonation sessions opened without a password ("log in as / view shop as customer") ' .
         'have no login token either and are logged out as well. A login that runs the normal password ' .
-        'check is unaffected. Do not enable this setting if you rely on such passwordless impersonation. ' .
-        'Off by default.',
+        'check is unaffected. Disable this setting if you rely on such passwordless impersonation. ' .
+        'On by default.',
 ];

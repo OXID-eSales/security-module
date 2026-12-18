@@ -174,13 +174,13 @@ $aModule = [
             'group' => 'session_eviction',
             'name'  => SessionEvictionModuleSettings::SESSION_EVICTION_ENABLE,
             'type'  => 'bool',
-            'value' => false
+            'value' => true
         ],
         [
             'group' => 'session_eviction',
             'name'  => SessionEvictionModuleSettings::SESSION_EVICTION_STRICT,
             'type'  => 'bool',
-            'value' => false
+            'value' => true
         ],
     ],
 ];

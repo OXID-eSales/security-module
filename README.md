@@ -125,8 +125,8 @@ against the password.
 
 #### Configuration
 
-- Enable/Disable session eviction (off by default)
-- Hard exit / strict mode (off by default, only together with the setting above)
+- Enable/Disable session eviction (on by default)
+- Hard exit / strict mode (on by default, only together with the setting above)
 
 #### Limits
 
@@ -138,7 +138,7 @@ against the password.
 - **Customer-impersonation sessions opened without a password are logged out too.** Integrations that drop a customer
   straight into a live storefront session ("log in as / view shop as customer") without a password check create a
   session with no login token, so strict mode cannot verify it and logs it out on the customer's next request. A login
-  that runs the normal password check is unaffected. Do not enable strict mode if you rely on such passwordless
+  that runs the normal password check is unaffected. Disable strict mode if you rely on such passwordless
   impersonation.
 - OXAPI (GraphQL) tokens are not affected by this feature.
 

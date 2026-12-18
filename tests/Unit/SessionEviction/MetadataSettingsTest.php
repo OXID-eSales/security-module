@@ -25,7 +25,7 @@ final class MetadataSettingsTest extends TestCase
         $this->assertNotNull($setting, "Setting '$name' is not registered in metadata.php");
         $this->assertSame('session_eviction', $setting['group']);
         $this->assertSame('bool', $setting['type']);
-        $this->assertFalse($setting['value']);
+        $this->assertTrue($setting['value']);
     }
 
     public static function sessionEvictionSettingsDataProvider(): array

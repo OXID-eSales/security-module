@@ -77,7 +77,7 @@ $aLang = [
         'Zurücksetzen per Passwort-vergessen und die Registrierungsbestätigung. Eine Sitzung, die beim ' .
         'Aktivieren dieser Einstellung bereits bestand, wird erst nach ihrer nächsten Anfrage erfasst; ' .
         'bleibt sie bis zur Passwortänderung inaktiv, bleibt sie angemeldet. Für vollständigen Schutz ' .
-        'aktivieren Sie zusätzlich den Hard Exit unten.',
+        'lassen Sie den Hard Exit unten aktiviert.',
     'SHOP_MODULE_oeSecuritySessionEvictionStrict'        => 'Hard Exit: auch nicht verifizierbare Sitzungen abmelden',
     'HELP_SHOP_MODULE_oeSecuritySessionEvictionStrict'   => 'Nur wirksam, wenn die obige Einstellung aktiviert ist. Wenn aktiv, wird eine Sitzung mit ' .
         'angemeldetem Benutzer, aber ohne verifizierbaren Anmeldestatus (zum Beispiel eine Sitzung, die vor ' .
@@ -86,6 +86,6 @@ $aLang = [
         'Warenkorb bleiben erhalten. Achtung: Auch Sitzungen, die ohne Passwort im Namen eines Kunden ' .
         'geöffnet werden („als Kunde anmelden“ / „Shop als Kunde ansehen“), haben kein Anmelde-Token und ' .
         'werden ebenfalls abgemeldet. Eine Anmeldung mit der normalen Passwortprüfung ist nicht betroffen. ' .
-        'Aktivieren Sie diese Einstellung nicht, wenn Sie auf ein solches Anmelden ohne Passwort ' .
-        'angewiesen sind. Standardmäßig deaktiviert.',
+        'Deaktivieren Sie diese Einstellung, wenn Sie auf ein solches Anmelden ohne Passwort ' .
+        'angewiesen sind. Standardmäßig aktiviert.',
 ];
