@@ -66,6 +66,31 @@ class PendingUserSessionTest extends TestCase
     }
 
     #[Test]
+    public function getLoggedInUserId(): void
+    {
+        $sessionMock = $this->createMock(SessionInterface::class);
+        $sessionMock->method('get')
+            ->with('usr')
+            ->willReturn($userId = uniqid('userId'));
+
+        $sut = $this->getSut(session: $sessionMock);
+
+        $this->assertSame($userId, $sut->getLoggedInUserId());
+    }
+
+    #[Test]
+    #[DataProvider('unusableValueDataProvider')]
+    public function getLoggedInUserIdReturnsNullForMissingOrUnusableValues(mixed $value): void
+    {
+        $sessionStub = $this->createStub(SessionInterface::class);
+        $sessionStub->method('get')->willReturn($value);
+
+        $sut = $this->getSut(session: $sessionStub);
+
+        $this->assertNull($sut->getLoggedInUserId());
+    }
+
+    #[Test]
     public function clearPendingUserId(): void
     {
         $sessionSpy = $this->createMock(SessionInterface::class);

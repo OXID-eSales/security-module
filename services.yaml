@@ -16,7 +16,3 @@ services:
   OxidEsales\SecurityModule\Core\Registry:
     class: 'OxidEsales\Eshop\Core\Registry'
     public: true
-
-  OxidEsales\EshopCommunity\Internal\Framework\Session\SessionInterface:
-    class: OxidEsales\EshopCommunity\Internal\Transition\Adapter\Session\SessionAdapter
-    public: true

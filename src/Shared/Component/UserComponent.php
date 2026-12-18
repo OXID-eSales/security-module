@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 namespace OxidEsales\SecurityModule\Shared\Component;
 
-use OxidEsales\EshopCommunity\Internal\Framework\Session\SessionInterface;
 use OxidEsales\SecurityModule\Authentication\TwoFactorAuth\Exception\TwoFactorRequiredException;
 use OxidEsales\SecurityModule\Captcha\Form\ShopFormCaptchaValidatorInterface;
 use OxidEsales\SecurityModule\EmailVerification\Exception\EmailNotVerifiedException;
 use OxidEsales\SecurityModule\EmailVerification\Facade\UserEmailVerificationFacadeInterface;
+use OxidEsales\SecurityModule\EmailVerification\Service\PendingUserSessionInterface;
 use OxidEsales\SecurityModule\Shared\Infrastructure\Factory\UserModelFactoryInterface;
 use OxidEsales\SecurityModule\Shared\Service\RedirectServiceInterface;
 
@@ -62,8 +62,8 @@ class UserComponent extends UserComponent_parent
 
     private function stopAtEmailVerification(mixed $createUserResult): bool
     {
-        $userId = $this->getService(SessionInterface::class)->get('usr');
-        if ($createUserResult === false || !$this->_blIsNewUser || !is_string($userId) || $userId === '') {
+        $userId = $this->getService(PendingUserSessionInterface::class)->getLoggedInUserId();
+        if ($createUserResult === false || !$this->_blIsNewUser || $userId === null) {
             return false;
         }
 

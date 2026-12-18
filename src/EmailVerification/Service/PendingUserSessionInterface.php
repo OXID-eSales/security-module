@@ -16,4 +16,6 @@ interface PendingUserSessionInterface
     public function getPendingUserId(): ?string;
 
     public function clearPendingUserId(): void;
+
+    public function getLoggedInUserId(): ?string;
 }
