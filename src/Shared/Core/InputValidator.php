@@ -29,7 +29,7 @@ class InputValidator extends InputValidator_parent
     public function checkPassword($user, $newPassword, $confirmationPassword, $shouldCheckPasswordLength = false)
     {
         $settingsService = $this->getService(ModuleSettingsServiceInterface::class);
-        if ($newPassword === null || !$settingsService->isPasswordPolicyEnabled()) {
+        if ($newPassword === null || $newPassword === '' || !$settingsService->isPasswordPolicyEnabled()) {
             return parent::checkPassword($user, $newPassword, $confirmationPassword, $shouldCheckPasswordLength);
         }
 

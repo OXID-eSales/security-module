@@ -93,6 +93,35 @@ class InputValidatorTest extends IntegrationTestCase
         );
     }
 
+    #[DataProvider('dataProviderNoPassword')]
+    public function testNoPasswordSkipsThePasswordPolicy(
+        ?string $password,
+        bool $shouldCheckPasswordLength,
+        ?string $expectedError
+    ): void {
+        $this->setPasswordState(true);
+
+        $validator = oxNew(InputValidator::class);
+        $exception = $validator->checkPassword(
+            $this->createMock(User::class),
+            $password,
+            $password,
+            $shouldCheckPasswordLength
+        );
+
+        $this->assertSame($expectedError, $exception?->getMessage());
+    }
+
+    public static function dataProviderNoPassword(): iterable
+    {
+        $emptyPasswordError = Registry::getLang()->translateString('ERROR_MESSAGE_INPUT_EMPTYPASS');
+
+        yield 'null password' => [null, false, null];
+        yield 'empty password' => ['', false, null];
+        yield 'null password with length check' => [null, true, $emptyPasswordError];
+        yield 'empty password with length check' => ['', true, $emptyPasswordError];
+    }
+
     public function testInputValidatorPasswordConstrainsAreSkipped(): void
     {
         $this->setPasswordState();
